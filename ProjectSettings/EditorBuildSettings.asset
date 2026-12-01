@@ -4,6 +4,15 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scene/MainMenu.unity
+    guid: 18a0e69226968034abdd675c5832b3d0
+  - enabled: 1
+    path: Assets/Scene/Court.unity
+    guid: 51692cb8980e8324e99ad8026ebb8064
+  - enabled: 1
+    path: Assets/Scene/map_indor.unity
+    guid: 3500fb322059a9c4e9ce8a31f09adc5a
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

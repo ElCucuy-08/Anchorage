@@ -20,13 +20,89 @@ public class CourtManager : MonoBehaviour
     public TMP_Text answerBText;
     public TMP_Text answerCText;
 
+    [Header("Служебные ссылки (заполняются CourtDirector)")]
+    public TMP_Text progressText;
+    public CanvasGroup uiGroup;
+
     private CourtQuestion[] questions;
 
     private int currentQuestion = 0;
     private int totalPoints = 0;
 
+    private CourtDirector director;
+    private bool questionsActive;
+    private bool finished;
+    private float inputReadyTime;
+
+    public int TotalPoints => totalPoints;
+    public int QuestionCount => questions != null ? questions.Length : 0;
+    public int CurrentQuestion => currentQuestion;
+    public bool IsFinished => finished;
+
     private void Start()
     {
+        director = Object.FindFirstObjectByType<CourtDirector>();
+
+        if (director != null)
+        {
+            // Режиссёр построит декорации, проиграет интро и сам вызовет BeginQuestions().
+            director.Launch(this);
+        }
+        else
+        {
+            BeginQuestions();
+        }
+    }
+
+    private void Update()
+    {
+        if (!questionsActive || finished) return;
+        if (Time.unscaledTime < inputReadyTime) return;
+
+        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
+            ChooseA();
+
+        if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+            ChooseB();
+
+        if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+            ChooseC();
+    }
+
+    /// <summary>Вызывается после кинематографического интро.</summary>
+    public void BeginQuestions()
+    {
+        EnsureQuestions();
+        questionsActive = true;
+        finished = false;
+
+        // Небольшая пауза, чтобы клик, которым пропустили интро,
+        // не нажал первый же вариант ответа.
+        inputReadyTime = Time.unscaledTime + 0.4f;
+        SetUIVisible(true);
+        if (uiGroup != null)
+        {
+            uiGroup.blocksRaycasts = false;
+            uiGroup.interactable = false;
+            StartCoroutine(EnableQuestionInput(0.4f));
+        }
+        ShowQuestion();
+    }
+
+    private System.Collections.IEnumerator EnableQuestionInput(float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (questionsActive && uiGroup != null)
+        {
+            uiGroup.blocksRaycasts = true;
+            uiGroup.interactable = true;
+        }
+    }
+
+    private void EnsureQuestions()
+    {
+        if (questions != null) return;
+
         questions = new CourtQuestion[]
         {
             new CourtQuestion
@@ -69,20 +145,6 @@ public class CourtManager : MonoBehaviour
                 answerC = "Передаю слово адвокату. На основании собранных нарушений мы требуем аннулировать все улики"
             }
         };
-
-        ShowQuestion();
-    }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-            ChooseA();
-
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-            ChooseB();
-
-        if (Input.GetKeyDown(KeyCode.Alpha3))
-            ChooseC();
     }
 
     private void ShowQuestion()
@@ -95,25 +157,38 @@ public class CourtManager : MonoBehaviour
 
         questionText.text = questions[currentQuestion].question;
 
-        answerAText.text = questions[currentQuestion].answerA;
-        answerBText.text = questions[currentQuestion].answerB;
-        answerCText.text = questions[currentQuestion].answerC;
+        answerAText.text = "<color=#C9A227><b>[1]</b></color>  " + questions[currentQuestion].answerA;
+        answerBText.text = "<color=#C9A227><b>[2]</b></color>  " + questions[currentQuestion].answerB;
+        answerCText.text = "<color=#C9A227><b>[3]</b></color>  " + questions[currentQuestion].answerC;
+
+        if (progressText != null)
+            progressText.text = "ВОПРОС " + (currentQuestion + 1) + " ИЗ " + questions.Length;
+
+        TmpFontFix.ApplyAll();
+    }
+
+    private bool CanAnswer()
+    {
+        return questionsActive && !finished && Time.unscaledTime >= inputReadyTime;
     }
 
     public void ChooseA()
     {
+        if (!CanAnswer()) return;
         totalPoints += 1;
         NextQuestion();
     }
 
     public void ChooseB()
     {
+        if (!CanAnswer()) return;
         totalPoints += 2;
         NextQuestion();
     }
 
     public void ChooseC()
     {
+        if (!CanAnswer()) return;
         totalPoints += 3;
         NextQuestion();
     }
@@ -121,28 +196,43 @@ public class CourtManager : MonoBehaviour
     private void NextQuestion()
     {
         currentQuestion++;
+        if (questionsActive)
+        {
+            inputReadyTime = Time.unscaledTime + 0.25f;
+            if (uiGroup != null)
+            {
+                uiGroup.blocksRaycasts = false;
+                uiGroup.interactable = false;
+                StartCoroutine(EnableQuestionInput(0.25f));
+            }
+        }
         ShowQuestion();
     }
 
     private void EndCourt()
     {
+        finished = true;
+        questionsActive = false;
+        SetUIVisible(false);
+
+        if (director != null)
+        {
+            director.ShowVerdict(totalPoints);
+            return;
+        }
+
+        // Запасной вариант, если сцена собрана без режиссёра.
         Debug.Log("Баллы: " + totalPoints);
+        if (totalPoints == 15) Debug.Log("СЕКРЕТНАЯ КОНЦОВКА");
+        else if (totalPoints <= 7) Debug.Log("КОНЦОВКА A - 15 ЛЕТ");
+        else Debug.Log("КОНЦОВКА B - 3 ГОДА");
+    }
 
-        // Секретная концовка
-        if (totalPoints == 15)
-        {
-            Debug.Log("СЕКРЕТНАЯ КОНЦОВКА");
-            return;
-        }
-
-        // Хардкор
-        if (totalPoints <= 7)
-        {
-            Debug.Log("КОНЦОВКА A - 15 ЛЕТ");
-            return;
-        }
-
-        // Обычная
-        Debug.Log("КОНЦОВКА B - 3 ГОДА");
+    public void SetUIVisible(bool visible)
+    {
+        if (uiGroup == null) return;
+        uiGroup.alpha = visible ? 1f : 0f;
+        uiGroup.interactable = visible;
+        uiGroup.blocksRaycasts = visible;
     }
 }
