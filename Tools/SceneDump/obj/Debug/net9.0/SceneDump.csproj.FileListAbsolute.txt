@@ -1,0 +1,15 @@
+C:\барыга\Anchorage\Tools\SceneDump\bin\Debug\net9.0\SceneDump.exe
+C:\барыга\Anchorage\Tools\SceneDump\bin\Debug\net9.0\SceneDump.deps.json
+C:\барыга\Anchorage\Tools\SceneDump\bin\Debug\net9.0\SceneDump.runtimeconfig.json
+C:\барыга\Anchorage\Tools\SceneDump\bin\Debug\net9.0\SceneDump.dll
+C:\барыга\Anchorage\Tools\SceneDump\bin\Debug\net9.0\SceneDump.pdb
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.GeneratedMSBuildEditorConfig.editorconfig
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.AssemblyInfoInputs.cache
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.AssemblyInfo.cs
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.csproj.CoreCompileInputs.cache
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.sourcelink.json
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.dll
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\refint\SceneDump.dll
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.pdb
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\SceneDump.genruntimeconfig.cache
+C:\барыга\Anchorage\Tools\SceneDump\obj\Debug\net9.0\ref\SceneDump.dll
